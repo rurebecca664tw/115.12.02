@@ -8,7 +8,18 @@
 
     <!-- 避免瀏覽器請求預設 favicon.ico 產生 404 錯誤 -->
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" type="text/css" href="style.css" />
+    <!-- 直接內嵌版面樣式，避免缺少外部 style.css 產生 404 錯誤 -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
 
     <!-- 在非 HTTPS 或非 localhost 環境下補上 crypto.randomUUID 相容支援 -->
     <script>
@@ -24,7 +35,7 @@
       }
     </script>
 
-    <!-- 載入 p5.js 函式庫（移除未使用的 p5.sound.min.js 以避免非安全連線下 AudioWorklet 報錯） -->
+    <!-- 載入 p5.js 函式庫 -->
     <script src="libraries/p5.min.js"></script>
     <!-- 載入 Three.js 函式庫（必須在 scene.js 與 sketch.js 之前載入） -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

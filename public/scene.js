@@ -312,7 +312,7 @@ function createBridge(scene, startPos, endPos) { // 定義建立多拱石橋的�
 
   const stoneTex = createStoneWallTexture(); // 取得石磚砌紋貼圖
   const stoneMat = new THREE.MeshLambertMaterial({ color: 0xc8bca3, map: stoneTex }); // 建立暖灰砂岩石磚主體材質
-  const trimStoneMat = new THREE.MeshLambertMaterial({ color: 0xb3a58a, flatShading: true }); // 建立壓頂石板與石柱帽蓋材質
+  const trimStoneMat = new THREE.MeshLambertMaterial({ color: 0xb3a58a }); // 建立壓頂石板與石柱帽蓋材質
   const darkArchMat = new THREE.MeshLambertMaterial({ color: 0x6f6759 }); // 建立橋拱內側陰影深石材質
 
   const archHeight = 0.28; // 設定石橋中央微拱隆起的高度
@@ -410,8 +410,7 @@ function addLeafCluster(group, center, radius, count, palette, leafScale) { // �
   for (let i = 0; i < count; i++) { // 使用迴圈生成多片交錯的葉片
     const color = palette[i % palette.length]; // 輪流選用調色盤中的深淺層次色
     const leafMat = new THREE.MeshLambertMaterial({ // 建立無反光粉彩葉片材質
-      color: color, // 套用葉片顏色
-      flatShading: true // 開啟平面著色展現立體切面
+      color: color // 套用葉片顏色
     }); // 結束葉片材質設定
     const leaf = new THREE.Mesh(leafGeo, leafMat); // 建立葉片網格
     const theta = Math.random() * Math.PI * 2; // 隨機水平方位角
@@ -435,8 +434,7 @@ function createStylizedTree(scene, x, y, z, colorType, shapeType, scale = 1.0, w
   const treeGroup = new THREE.Group(); // 建立樹木群組
 
   const trunkMat = new THREE.MeshLambertMaterial({ // 建立暖棕色樹幹與樹枝材質
-    color: 0x7b5239, // 設定為附圖中的暖咖啡木頭色
-    flatShading: true // 開啟平面著色
+    color: 0x7b5239 // 設定為附圖中的暖咖啡木頭色
   }); // 結束樹幹材質設定
 
   const palettes = { // 定義四種色系（橘紅、綠、粉、白）的多層次粉彩調色盤
@@ -462,7 +460,7 @@ function createStylizedTree(scene, x, y, z, colorType, shapeType, scale = 1.0, w
     ]; // 結束球體堆疊配置陣列
     sphereSpecs.forEach((sp) => { // 逐一建立堆疊的綠色多面體球冠
       const sGeo = new THREE.IcosahedronGeometry(sp.r, 1); // 建立細緻低多邊形球體（細分 1 階呈現圓潤切面）
-      const sMat = new THREE.MeshLambertMaterial({ color: sp.c, flatShading: true }); // 建立粉彩啞光材質
+      const sMat = new THREE.MeshLambertMaterial({ color: sp.c }); // 建立粉彩啞光材質
       const sMesh = new THREE.Mesh(sGeo, sMat); // 建立球體網格
       sMesh.position.set(sp.x, sp.y, sp.z); // 設定球體堆疊座標
       sMesh.rotation.set(Math.random(), Math.random(), 0); // 隨機微調球體切面角度
@@ -516,8 +514,7 @@ function createStylizedTree(scene, x, y, z, colorType, shapeType, scale = 1.0, w
   const fallenGeo = new THREE.OctahedronGeometry(0.11, 0); // 建立散落地面落葉的微小幾何體
   for (let i = 0; i < 8; i++) { // 在樹根周圍灑落 8 片落葉呼應附圖地面落葉細節
     const fallenMat = new THREE.MeshLambertMaterial({ // 建立落葉材質
-      color: palette[i % palette.length], // 使用同一棵樹的色系
-      flatShading: true // 開啟平面著色
+      color: palette[i % palette.length] // 使用同一棵樹的色系
     }); // 結束落葉材質設定
     const fallen = new THREE.Mesh(fallenGeo, fallenMat); // 建立落葉網格
     const angle = Math.random() * Math.PI * 2; // 隨機方向角
@@ -618,9 +615,9 @@ function createEuropeanBuilding(scene, x, y, z, rotY) { // 定義建立歐式建
   const timberMat = new THREE.MeshLambertMaterial({ map: timberTex }); // 建立木衍架牆面材質
   const stoneMat = new THREE.MeshLambertMaterial({ map: stoneTex }); // 建立石砌牆面材質
   const plasterMat = new THREE.MeshLambertMaterial({ color: 0xefe6d5 }); // 建立暖米白灰泥材質
-  const woodMat = new THREE.MeshLambertMaterial({ color: 0x7b4e2d, flatShading: true }); // 建立深棕木頭材質
-  const roofMat = new THREE.MeshLambertMaterial({ color: 0x7a6b61, flatShading: true }); // 建立灰棕色瓦片斜屋頂材質
-  const spireMat = new THREE.MeshLambertMaterial({ color: 0x4b6855, flatShading: true }); // 建立左側尖塔墨綠色屋頂材質
+  const woodMat = new THREE.MeshLambertMaterial({ color: 0x7b4e2d }); // 建立深棕木頭材質
+  const roofMat = new THREE.MeshLambertMaterial({ color: 0x7a6b61 }); // 建立灰棕色瓦片斜屋頂材質
+  const spireMat = new THREE.MeshLambertMaterial({ color: 0x4b6855 }); // 建立左側尖塔墨綠色屋頂材質
   const goldMat = new THREE.MeshLambertMaterial({ color: 0xd4a448 }); // 建立屋頂飾針古銅金色材質
   const whiteMat = new THREE.MeshLambertMaterial({ color: 0xf7f5f0 }); // 建立煙囪純白色材質
 
@@ -744,8 +741,7 @@ function createBench(scene, x, y, z, rotY, woodColor = 0xd99b52) { // 定義建�
   const benchGroup = new THREE.Group(); // 建立長椅群組
 
   const woodMat = new THREE.MeshLambertMaterial({ // 建立木頭椅面材質
-    color: woodColor, // 套用傳入的木頭顏色（如橘色平台使用深咖色）
-    flatShading: true // 開啟平面著色
+    color: woodColor // 套用傳入的木頭顏色（如橘色平台使用深咖色）
   }); // 結束木頭材質設定
   const metalMat = new THREE.MeshLambertMaterial({ // 建立金屬椅腳材質
     color: 0x4b5563 // 設定柔和深鐵灰色
@@ -886,7 +882,7 @@ function createEuropeanCastle(scene, x, y, z, rotY) { // 定義建立歐式圓�
   const wallTex = createCastleWallTexture(); // 取得城堡白牆石磚紋貼圖
   const roofTex = createCastleRoofTexture(); // 取得城堡屋頂瓦片棱紋貼圖
   const whiteMat = new THREE.MeshLambertMaterial({ map: wallTex }); // 建立帶石紋的米白牆體材質
-  const beigeMat = new THREE.MeshLambertMaterial({ map: roofTex, flatShading: true }); // 建立帶瓦紋的暖米棕屋頂材質
+  const beigeMat = new THREE.MeshLambertMaterial({ map: roofTex }); // 建立帶瓦紋的暖米棕屋頂材質
   const trimMat = new THREE.MeshLambertMaterial({ color: 0xb09372 }); // 建立純色暖米棕窗框與線腳材質
   const glowMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 }); // 建立暖黃發光拱門與窗戶材質
 
@@ -1126,7 +1122,7 @@ function createCathedral(scene, x, y, z, rotY) { // 定義建立歐式教堂的�
 
   const creamMat = new THREE.MeshLambertMaterial({ color: 0xf0e1c6 }); // 建立米黃砂岩主牆材質
   const trimMat = new THREE.MeshLambertMaterial({ color: 0xd9c29c }); // 建立略深的砂岩線腳與腰線材質
-  const redRoofMat = new THREE.MeshLambertMaterial({ color: 0x8b2e26, flatShading: true }); // 建立深酒紅瓦片尖塔與屋頂材質
+  const redRoofMat = new THREE.MeshLambertMaterial({ color: 0x8b2e26 }); // 建立深酒紅瓦片尖塔與屋頂材質
   const woodDoorMat = new THREE.MeshLambertMaterial({ color: 0x5c2810 }); // 建立深咖啡木門材質
   const windowMat = new THREE.MeshLambertMaterial({ color: 0x485e6b }); // 建立藍灰色哥德玻璃窗材質
   const clockMat = new THREE.MeshLambertMaterial({ color: 0xe5a138 }); // 建立正面金色圓鐘面材質
@@ -1261,8 +1257,8 @@ function createBellArch(scene, x, y, z, rotY) { // 定義建立石砌拱門吊�
 
   const stoneTex = createStoneWallTexture(); // 取得石磚砌紋貼圖
   const warmStoneMat = new THREE.MeshLambertMaterial({ color: 0xd6be96, map: stoneTex }); // 建立暖黃砂岩質感石砌材質
-  const roofTileMat = new THREE.MeshLambertMaterial({ color: 0xa66b42, flatShading: true }); // 建立暖橘棕斜瓦屋頂材質
-  const bronzeBellMat = new THREE.MeshLambertMaterial({ color: 0x454340, flatShading: true }); // 建立深鐵古銅大鐘材質
+  const roofTileMat = new THREE.MeshLambertMaterial({ color: 0xa66b42 }); // 建立暖橘棕斜瓦屋頂材質
+  const bronzeBellMat = new THREE.MeshLambertMaterial({ color: 0x454340 }); // 建立深鐵古銅大鐘材質
   const crossMat = new THREE.MeshLambertMaterial({ color: 0x6b5642 }); // 建立十字架深石木材質
 
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 0.72), warmStoneMat); // 建立底部寬石階基座
@@ -1360,8 +1356,8 @@ function createPrincess(scene, x, y, z, rotY) { // 定義建立城堡前公主�
   circleBorder.position.y = 0.02; // 略高於淺藍底圓顯示清晰框線
   princessGroup.add(circleBorder); // 將藍色框線加入公主群組
 
-  const blueDressMat = new THREE.MeshLambertMaterial({ color: 0x5c7f99, flatShading: true }); // 建立附圖灰藍色宮廷禮服材質
-  const whiteLaceMat = new THREE.MeshLambertMaterial({ color: 0xf7f3e8, flatShading: true }); // 建立米白色荷葉邊內裙材質
+  const blueDressMat = new THREE.MeshLambertMaterial({ color: 0x5c7f99 }); // 建立附圖灰藍色宮廷禮服材質
+  const whiteLaceMat = new THREE.MeshLambertMaterial({ color: 0xf7f3e8 }); // 建立米白色荷葉邊內裙材質
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffd3b4 }); // 建立柔和皮膚材質
   const hairMat = new THREE.MeshLambertMaterial({ color: 0x3b261d }); // 建立深咖啡色頭髮材質
   const bonnetMat = new THREE.MeshLambertMaterial({ color: 0xe6c7a8 }); // 建立米杏色蕾絲頭飾材質
@@ -1488,8 +1484,8 @@ function createPriest(scene, x, y, z, rotY) { // 定義建立神父角色的函�
   circleBorder.position.y = 0.02; // 略高於淺藍底圓顯示清晰框線
   priestGroup.add(circleBorder); // 將藍色框線加入神父群組
 
-  const whiteRobeMat = new THREE.MeshLambertMaterial({ color: 0xf7f3e8, flatShading: true }); // 建立白色長袍材質
-  const redStoleMat = new THREE.MeshLambertMaterial({ color: 0xa62c2b, flatShading: true }); // 建立紅色聖帶與滾邊材質
+  const whiteRobeMat = new THREE.MeshLambertMaterial({ color: 0xf7f3e8 }); // 建立白色長袍材質
+  const redStoleMat = new THREE.MeshLambertMaterial({ color: 0xa62c2b }); // 建立紅色聖帶與滾邊材質
   const goldMat = new THREE.MeshLambertMaterial({ color: 0xd4af37 }); // 建立金色十字架與飾邊材質
   const beltMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 }); // 建立咖啡色腰帶材質
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffd3b4 }); // 建立皮膚材質
@@ -1626,13 +1622,13 @@ function createBoy(scene, x, y, z, rotY) { // 定義建立小男孩角色的函�
   circleBorder.position.y = 0.02; // 略高於淺藍底圓顯示清晰框線
   boyGroup.add(circleBorder); // 將藍色框線加入小男孩群組
 
-  const tunicMat = new THREE.MeshLambertMaterial({ color: 0x2c4d75, flatShading: true }); // 建立附圖深藍色短袖上衣材質
+  const tunicMat = new THREE.MeshLambertMaterial({ color: 0x2c4d75 }); // 建立附圖深藍色短袖上衣材質
   const trimMat = new THREE.MeshLambertMaterial({ color: 0xd9d2c5 }); // 建立袖口與領口米白色滾邊材質
-  const khakiMat = new THREE.MeshLambertMaterial({ color: 0xb8ab93, flatShading: true }); // 建立卡其色長褲材質
-  const bootMat = new THREE.MeshLambertMaterial({ color: 0x6b4423, flatShading: true }); // 建立咖啡色皮靴與腰帶材質
+  const khakiMat = new THREE.MeshLambertMaterial({ color: 0xb8ab93 }); // 建立卡其色長褲材質
+  const bootMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 }); // 建立咖啡色皮靴與腰帶材質
   const buckleMat = new THREE.MeshLambertMaterial({ color: 0x9aa3ad }); // 建立銀灰色腰帶扣環材質
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffd3b4 }); // 建立皮膚材質
-  const hairMat = new THREE.MeshLambertMaterial({ color: 0x4d3324, flatShading: true }); // 建立深棕色短髮材質
+  const hairMat = new THREE.MeshLambertMaterial({ color: 0x4d3324 }); // 建立深棕色短髮材質
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b18 }); // 建立黑眼睛材質
 
   [-0.1, 0.1].forEach((lx) => { // 建立左右雙腳：卡其色褲管與咖啡色靴子
@@ -1745,8 +1741,8 @@ function createDungeonPlatform(scene, px, py, pz) { // 定義建立灰色地下�
   const dGroup = new THREE.Group(); // 建立地下城整體群組
   const stoneTex = createStoneWallTexture(); // 取得石磚紋理貼圖
   const greyStoneMat = new THREE.MeshLambertMaterial({ color: 0x8d9196, map: stoneTex }); // 建立灰色地下城石牆材質
-  const darkStoneMat = new THREE.MeshLambertMaterial({ color: 0x62666d, flatShading: true }); // 建立深灰底座與石井材質
-  const woodBarMat = new THREE.MeshLambertMaterial({ color: 0x6b4828, flatShading: true }); // 建立木柵牢房與木桶材質
+  const darkStoneMat = new THREE.MeshLambertMaterial({ color: 0x62666d }); // 建立深灰底座與石井材質
+  const woodBarMat = new THREE.MeshLambertMaterial({ color: 0x6b4828 }); // 建立木柵牢房與木桶材質
   const torchMat = new THREE.MeshBasicMaterial({ color: 0xff9f1c }); // 建立發光火把火焰材質
 
   const wallSegments = [ // 定義地下城外圍與內部迷宮石牆（保留北側與東側橋口通行）
@@ -1887,7 +1883,7 @@ function createDungeonPlatform(scene, px, py, pz) { // 定義建立灰色地下�
 // 輔助函式：用多個不同大小的白色球體組合成蓬鬆立體白雲
 function createCloudCluster(scale = 1.0) { // 定義建立球體組合白雲的函式
   const cloud = new THREE.Group(); // 建立白雲群組
-  const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }); // 建立純淨雪白色雲朵材質
+  const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff }); // 建立純淨雪白色雲朵材質
   const puffSpecs = [ // 定義 5 顆大小錯落的白色球體位置與半徑
     { x: 0.0, y: 0.0, z: 0.0, r: 0.52 }, // 中央主雲球
     { x: -0.45, y: -0.06, z: 0.08, r: 0.38 }, // 左側雲球
@@ -1912,10 +1908,10 @@ function createCloudCluster(scale = 1.0) { // 定義建立球體組合白雲的�
 // 依附圖藍色天空之城風格建立第 5 塊平台（建築物浮於平台上空，地面與空中皆點綴球體組合白色雲朵）
 function createSkyCityPlatform(scene, px, py, pz) { // 定義建立藍色天空之城場景的函式
   const sGroup = new THREE.Group(); // 建立天空之城平台基準群組
-  const marbleMat = new THREE.MeshLambertMaterial({ color: 0xf0ece1, flatShading: true }); // 建立象牙白古典神殿大理石材質
-  const trimMat = new THREE.MeshLambertMaterial({ color: 0xd6cfc0, flatShading: true }); // 建立略深石階與拱頂材質
-  const rockMat = new THREE.MeshLambertMaterial({ color: 0x8f9aa3, flatShading: true }); // 建立浮空島底部岩石材質
-  const mossMat = new THREE.MeshLambertMaterial({ color: 0x6ab04c, flatShading: true }); // 建立攀附於神殿的青綠苔蘚植栽材質
+  const marbleMat = new THREE.MeshLambertMaterial({ color: 0xf0ece1 }); // 建立象牙白古典神殿大理石材質
+  const trimMat = new THREE.MeshLambertMaterial({ color: 0xd6cfc0 }); // 建立略深石階與拱頂材質
+  const rockMat = new THREE.MeshLambertMaterial({ color: 0x8f9aa3 }); // 建立浮空島底部岩石材質
+  const mossMat = new THREE.MeshLambertMaterial({ color: 0x6ab04c }); // 建立攀附於神殿的青綠苔蘚植栽材質
   const waterfallMat = new THREE.MeshBasicMaterial({ color: 0xcbf6ff, transparent: true, opacity: 0.78 }); // 建立傾瀉而下的半透明瀑布水流材質
 
   floatingSkyCity = new THREE.Group(); // 建立浮於平台上空的空中神殿群組
@@ -1935,7 +1931,7 @@ function createSkyCityPlatform(scene, px, py, pz) { // 定義建立藍色天空�
   floatingSkyCity.add(lowerTerrace); // 加入浮空建築群組
 
   const skyGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 }); // 建立神殿拱窗暖黃發光材質
-  const vineMat = new THREE.MeshLambertMaterial({ color: 0x569e3e, flatShading: true }); // 建立深翠綠爬牆藤蔓材質
+  const vineMat = new THREE.MeshLambertMaterial({ color: 0x569e3e }); // 建立深翠綠爬牆藤蔓材質
 
   const terraceCornice = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.14, 5.2), trimMat); // 建立第一層露台頂緣古典石線腳
   terraceCornice.position.set(0.5, 1.08, -0.8); // 蓋於第一層露台頂端
@@ -2110,8 +2106,8 @@ function createAngel(scene, x, y, z, rotY) { // 定義建立天使角色的函�
   circleBorder.position.y = 0.02; // 略高於淺藍底圓顯示清晰框線
   angelGroup.add(circleBorder); // 將藍色框線加入天使群組
 
-  const whiteDressMat = new THREE.MeshLambertMaterial({ color: 0xf9f7f2, flatShading: true }); // 建立純白長裙與長袖材質
-  const goldMat = new THREE.MeshLambertMaterial({ color: 0xd4af37, flatShading: true }); // 建立閃耀金色滾邊、翅膀與皇冠材質
+  const whiteDressMat = new THREE.MeshLambertMaterial({ color: 0xf9f7f2 }); // 建立純白長裙與長袖材質
+  const goldMat = new THREE.MeshLambertMaterial({ color: 0xd4af37 }); // 建立閃耀金色滾邊、翅膀與皇冠材質
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xffd3b4 }); // 建立柔和皮膚材質
   const hairMat = new THREE.MeshLambertMaterial({ color: 0xd9a84e }); // 建立金棕色波浪長髮材質
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b18 }); // 建立黑眼睛材質
@@ -2248,13 +2244,13 @@ function createBlacksmith(scene, x, y, z, rotY) { // 定義建立打鐵人角色
   circleBorder.position.y = 0.016; // 略高於淺藍底圓顯示清晰框線
   smithGroup.add(circleBorder); // 將藍色框線加入打鐵人群組
 
-  const shirtMat = new THREE.MeshLambertMaterial({ color: 0xc8b89a, flatShading: true }); // 建立米卡其色短袖上衣材質
-  const apronMat = new THREE.MeshLambertMaterial({ color: 0x6b4423, flatShading: true }); // 建立棕色皮圍裙材質
-  const gloveMat = new THREE.MeshLambertMaterial({ color: 0x7a4f2d, flatShading: true }); // 建立棕色工作手套材質
+  const shirtMat = new THREE.MeshLambertMaterial({ color: 0xc8b89a }); // 建立米卡其色短袖上衣材質
+  const apronMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 }); // 建立棕色皮圍裙材質
+  const gloveMat = new THREE.MeshLambertMaterial({ color: 0x7a4f2d }); // 建立棕色工作手套材質
   const bootMat = new THREE.MeshLambertMaterial({ color: 0x3b2a22 }); // 建立深咖啡色長靴材質
   const skinMat = new THREE.MeshLambertMaterial({ color: 0xf4c29f }); // 建立壯碩膚色材質
-  const hairMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21, flatShading: true }); // 建立棕色頭髮與大鬍子材質
-  const ironMat = new THREE.MeshLambertMaterial({ color: 0x6c757d, flatShading: true }); // 建立鐵鎚金屬鎚頭材質
+  const hairMat = new THREE.MeshLambertMaterial({ color: 0x5c3a21 }); // 建立棕色頭髮與大鬍子材質
+  const ironMat = new THREE.MeshLambertMaterial({ color: 0x6c757d }); // 建立鐵鎚金屬鎚頭材質
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b18 }); // 建立黑眼睛材質
 
   [-0.12, 0.12].forEach((lx) => { // 建立雙腿與深棕色靴子
@@ -2355,8 +2351,7 @@ function createStreetLight(scene, x, y, z, rotY) { // 定義建立復古路燈�
   const lightGroup = new THREE.Group(); // 建立路燈群組
 
   const bronzeMat = new THREE.MeshLambertMaterial({ // 建立深咖啡銅色燈體材質
-    color: 0x3b2a28, // 設定為附圖的深咖啡古銅色
-    flatShading: true // 開啟平面著色呈現俐落稜角
+    color: 0x3b2a28 // 設定為附圖的深咖啡古銅色
   }); // 結束古銅色材質設定
 
   const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.08, 6), bronzeMat); // 建立底部六角形平底座板
@@ -2661,7 +2656,7 @@ function createPedestrian(scene, waypoints, speed, outfitColor) { // 定義建�
 function makeHorse() { // 定義建立馬匹模型的函式
   const horse = new THREE.Group(); // 建立馬匹根群組
 
-  const coatMat = new THREE.MeshLambertMaterial({ color: 0x7b533e, flatShading: true }); // 建立深棕色馬毛材質
+  const coatMat = new THREE.MeshLambertMaterial({ color: 0x7b533e }); // 建立深棕色馬毛材質
   const harnessMat = new THREE.MeshLambertMaterial({ color: 0x242426 }); // 建立黑色韁繩與馬具材質
   const hoofMat = new THREE.MeshLambertMaterial({ color: 0x1d1d1f }); // 建立深黑色馬蹄材質
 
@@ -2937,8 +2932,8 @@ function createNameTagSprite(nickname) { // 定義建立暱稱標籤的函式
 // 建立可愛低多邊形隨行小狗寵物的函式
 function createPet() { // 定義建立隨行寵物的函式
   const pet = new THREE.Group(); // 建立寵物群組
-  const furMat = new THREE.MeshLambertMaterial({ color: 0xf4c88c, flatShading: true }); // 建立暖奶油金毛材質
-  const earMat = new THREE.MeshLambertMaterial({ color: 0x9c6238, flatShading: true }); // 建立深棕垂耳與尾巴材質
+  const furMat = new THREE.MeshLambertMaterial({ color: 0xf4c88c }); // 建立暖奶油金毛材質
+  const earMat = new THREE.MeshLambertMaterial({ color: 0x9c6238 }); // 建立深棕垂耳與尾巴材質
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b18 }); // 建立黑亮眼睛與鼻子材質
 
   const body = createCapsulePart(0.11, 0.22, furMat); // 建立寵物膠囊身體
@@ -2999,8 +2994,8 @@ function createPlayerCharacter(scene, config) { // 定義建立玩家角色的�
 
   if (config.hasBackpack) { // 若玩家勾選了背背包
     const packGroup = new THREE.Group(); // 建立背包群組
-    const packMat = new THREE.MeshLambertMaterial({ color: 0x8b5a2b, flatShading: true }); // 建立暖棕色帆布背包材質
-    const flapMat = new THREE.MeshLambertMaterial({ color: 0x6b4423, flatShading: true }); // 建立深棕色背包蓋材質
+    const packMat = new THREE.MeshLambertMaterial({ color: 0x8b5a2b }); // 建立暖棕色帆布背包材質
+    const flapMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 }); // 建立深棕色背包蓋材質
 
     const packBody = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.3, 0.14), packMat); // 背包主袋體
     packBody.position.set(0, 0.62, -0.2); // 貼於玩家背部
