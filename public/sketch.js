@@ -23,6 +23,7 @@ let mySocketId = null; // 儲存伺服器指派給本機玩家的連線 ID
 let hasJoinedServer = false; // 標記本機玩家是否已送出 join 加入伺服器
 let onlinePlayersEl = null; // 儲存螢幕右上方在線玩家與集章進度方框 DOM 元素
 let onlineRankList = []; // 儲存伺服器廣播的最新在線玩家與集章進度清單
+let onlinePlayersList = []; // 儲存伺服器廣播的 players 位置清單作為名稱備援
 let lastMoveEmitTime = 0; // 記錄上一次傳送 move 位置封包的時間戳記
 let isSocketConnected = false; // 標記目前是否已成功連上多人遊戲伺服器
 let raycaster = null; // Three.js 射線偵測器，用於將滑鼠點擊轉換為 3D 地面座標
@@ -191,10 +192,14 @@ function updateOnlinePlayersUI() { // 定義更新在線玩家方框函式
     return; // 結束未連線處理
   } // 結束連線檢查
 
-  const rowsHtml = onlineRankList.map((p) => { // 逐一產生每位在線玩家的名稱與集章進度列
-    const pid = p.id || p.socketId; // 相容不同伺服器的玩家 ID 欄位
-    const isMe = pid === mySocketId; // 判斷是否為自己
-    const rawName = p.nickname || p.name || p.nick || p.playerName || (isMe ? playerConfig.nickname : '冒險者'); // 相容多種暱稱欄位並防止顯示 undefined
+  const sourceList = onlineRankList.length > 0 ? onlineRankList : onlinePlayersList; // 優先使用 rank 清單，若尚無 rank 則使用 players 清單
+  const rowsHtml = sourceList.map((p) => { // 逐一產生每位在線玩家的名稱與集章進度列
+    const pid = p.id || p.socketId || p.uid; // 相容不同伺服器的玩家 ID 欄位
+    const isMe = Boolean(pid && mySocketId && pid === mySocketId); // 判斷是否為自己
+    const matchedPlayer = pid ? onlinePlayersList.find((op) => (op.id || op.socketId || op.uid) === pid) : null; // 從 players 清單查找備援名稱
+    const candidates = [p.nickname, p.name, p.nick, p.playerName, p.userName, p.username, p.displayName, matchedPlayer && matchedPlayer.nickname, matchedPlayer && matchedPlayer.name]; // 收集所有可能的名稱欄位
+    const validName = candidates.find((v) => typeof v === 'string' && v.trim() && v.trim() !== 'undefined' && v.trim() !== 'null'); // 過濾空值與字串化的 undefined
+    const rawName = isMe ? (playerConfig.nickname || validName || '冒險者') : (validName ? validName.trim() : '冒險者'); // 本機玩家永遠優先顯示設定的暱稱
     const nameLabel = isMe ? `${rawName} (我)` : rawName; // 標示自己方便辨識
     const rawCorrect = p.correctCount !== undefined ? p.correctCount : (p.correct !== undefined ? p.correct : (p.score || 0)); // 相容多種答對題數欄位名稱
     const doneCount = Math.min(totalStamps, rawCorrect); // 取得該玩家目前集章數
@@ -208,7 +213,7 @@ function updateOnlinePlayersUI() { // 定義更新在線玩家方框函式
 
   onlinePlayersEl.innerHTML = `
     <div style="font-weight:bold;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(148,163,184,0.3);padding-bottom:5px;">
-      <span>👥 在線玩家 (${onlineRankList.length})</span>
+      <span>👥 在線玩家 (${sourceList.length})</span>
       <span style="font-size:11px;color:#16a34a;">● 已連線</span>
     </div>
     ${rowsHtml || '<div style="color:#64748b;font-size:12px;">等待玩家加入中...</div>'}
@@ -229,10 +234,15 @@ function emitPlayerJoin() { // 定義送出 join 事件的函式
   if (!socket || !socket.connected) return; // 若尚未連線則略過
   const pos = playerMesh ? playerMesh.position : { x: -8.5, z: -8.5 }; // 取得目前玩家座標
   const facing = playerMesh ? playerMesh.rotation.y : 0; // 取得目前玩家面向角度
-  socket.emit('join', { // 傳送 join 封包至伺服器（同時帶上 nickname 與 name 相容遠端伺服器）
-    nickname: playerConfig.nickname, // 玩家暱稱（主要欄位）
-    name: playerConfig.nickname, // 玩家名稱（備援相容欄位）
+  const safeNick = (playerConfig && typeof playerConfig.nickname === 'string' && playerConfig.nickname.trim()) ? playerConfig.nickname.trim() : '冒險者'; // 確保送出的暱稱非空且非 undefined
+  socket.emit('join', { // 傳送 join 封包至伺服器（同時帶上常見暱稱欄位名稱以相容遠端主機）
+    nickname: safeNick, // 玩家暱稱（主要欄位）
+    name: safeNick, // 玩家名稱（備援相容欄位）
+    nick: safeNick, // 簡短暱稱（備援相容欄位）
+    playerName: safeNick, // 玩家姓名（備援相容欄位）
+    userName: safeNick, // 使用者名稱（備援相容欄位）
     characterId: getCharacterIdFromColor(playerConfig.shirtColor), // 角色編號
+    charId: getCharacterIdFromColor(playerConfig.shirtColor), // 角色編號（備援欄位）
     x: pos.x, // 初始 X 座標
     z: pos.z, // 初始 Z 座標
     facing: facing // 初始面向角度
@@ -268,13 +278,17 @@ function initMultiplayerSocket() { // 定義初始化多人連線的函式
   }); // 結束 joined 事件監聽
 
   socket.on('players', (list) => { // 監聽伺服器每 0.1 秒廣播的所有玩家位置
+    const arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.values(list) : []); // 相容陣列與物件格式
+    onlinePlayersList = arr; // 記錄最新在線玩家位置與名稱清單
     if (typeof syncRemotePlayers === 'function' && scene) { // 確保場景與同步函式存在
-      syncRemotePlayers(scene, list, mySocketId); // 更新畫面中其他玩家的 3D 模型與位置
+      syncRemotePlayers(scene, arr, mySocketId); // 更新畫面中其他玩家的 3D 模型與位置
     } // 結束同步判斷
+    if (onlineRankList.length === 0) updateOnlinePlayersUI(); // 若尚未收到 rank 則先以 players 清單顯示在線玩家
   }); // 結束 players 事件監聽
 
   socket.on('rank', (list) => { // 監聽伺服器廣播的最新排行榜與在線玩家進度
-    onlineRankList = Array.isArray(list) ? list : []; // 更新在線玩家進度陣列
+    const arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.values(list) : []); // 相容陣列與物件格式
+    onlineRankList = arr; // 更新在線玩家進度陣列
     updateOnlinePlayersUI(); // 更新右上方半透明白色方框顯示
   }); // 結束 rank 事件監聽
 

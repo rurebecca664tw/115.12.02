@@ -3178,13 +3178,15 @@ function resetAllStampsLocal() { // 定義重置本地集章狀態函式
 
 // 依據伺服器廣播的 players 清單同步建立、更新或移除其他在線玩家的 3D 角色
 function syncRemotePlayers(sceneRef, playersList, mySocketId) { // 定義同步遠端玩家 3D 角色的函式
-  if (!sceneRef || !Array.isArray(playersList)) return; // 若場景或清單無效則返回
+  const normalizedList = Array.isArray(playersList) ? playersList : (playersList && typeof playersList === 'object' ? Object.values(playersList) : null); // 同時相容陣列與物件字典格式的玩家清單
+  if (!sceneRef || !normalizedList) return; // 若場景或清單無效則返回
   const activeIds = new Set(); // 記錄本次仍留在線上的其他玩家 ID
 
-  playersList.forEach((p) => { // 逐一處理伺服器送來的每位玩家位置資料
-    const pid = p && (p.id || p.socketId); // 相容不同伺服器的玩家 ID 欄位名稱
+  normalizedList.forEach((p) => { // 逐一處理伺服器送來的每位玩家位置資料
+    const pid = p && (p.id || p.socketId || p.uid); // 相容不同伺服器的玩家 ID 欄位名稱
     if (!p || !pid || pid === mySocketId) return; // 略過自己或無效資料
-    const pName = p.nickname || p.name || p.nick || p.playerName || '冒險者'; // 相容多種暱稱欄位並避免出現 undefined
+    const rawCandidate = [p.nickname, p.name, p.nick, p.playerName, p.userName, p.username, p.displayName].find((v) => typeof v === 'string' && v.trim() && v.trim() !== 'undefined' && v.trim() !== 'null'); // 過濾無效與字串化的 undefined 名稱
+    const pName = rawCandidate ? rawCandidate.trim() : '冒險者'; // 取得乾淨有效的顯示名稱
     activeIds.add(pid); // 加入在線集合
 
     let entry = remotePlayers.get(pid); // 檢查是否已建立過該玩家的 3D 模型
