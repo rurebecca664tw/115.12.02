@@ -192,9 +192,12 @@ function updateOnlinePlayersUI() { // 定義更新在線玩家方框函式
   } // 結束連線檢查
 
   const rowsHtml = onlineRankList.map((p) => { // 逐一產生每位在線玩家的名稱與集章進度列
-    const isMe = p.id === mySocketId; // 判斷是否為自己
-    const nameLabel = isMe ? `${p.nickname} (我)` : p.nickname; // 標示自己方便辨識
-    const doneCount = Math.min(totalStamps, p.correctCount || 0); // 取得該玩家目前集章數
+    const pid = p.id || p.socketId; // 相容不同伺服器的玩家 ID 欄位
+    const isMe = pid === mySocketId; // 判斷是否為自己
+    const rawName = p.nickname || p.name || p.nick || p.playerName || (isMe ? playerConfig.nickname : '冒險者'); // 相容多種暱稱欄位並防止顯示 undefined
+    const nameLabel = isMe ? `${rawName} (我)` : rawName; // 標示自己方便辨識
+    const rawCorrect = p.correctCount !== undefined ? p.correctCount : (p.correct !== undefined ? p.correct : (p.score || 0)); // 相容多種答對題數欄位名稱
+    const doneCount = Math.min(totalStamps, rawCorrect); // 取得該玩家目前集章數
     const doneStyle = doneCount >= totalStamps ? 'color:#16a34a;font-weight:bold;' : 'color:#1d4ed8;font-weight:bold;'; // 集滿顯示綠色，否則藍色
     const rowBg = isMe ? 'background:rgba(59,130,246,0.1);border-radius:8px;padding:4px 6px;' : 'padding:4px 6px;'; // 高亮自己那一列
     return `<div style="display:flex;justify-content:space-between;align-items:center;${rowBg}margin-top:3px;">
@@ -226,8 +229,9 @@ function emitPlayerJoin() { // 定義送出 join 事件的函式
   if (!socket || !socket.connected) return; // 若尚未連線則略過
   const pos = playerMesh ? playerMesh.position : { x: -8.5, z: -8.5 }; // 取得目前玩家座標
   const facing = playerMesh ? playerMesh.rotation.y : 0; // 取得目前玩家面向角度
-  socket.emit('join', { // 傳送 join 封包至伺服器
-    nickname: playerConfig.nickname, // 玩家暱稱
+  socket.emit('join', { // 傳送 join 封包至伺服器（同時帶上 nickname 與 name 相容遠端伺服器）
+    nickname: playerConfig.nickname, // 玩家暱稱（主要欄位）
+    name: playerConfig.nickname, // 玩家名稱（備援相容欄位）
     characterId: getCharacterIdFromColor(playerConfig.shirtColor), // 角色編號
     x: pos.x, // 初始 X 座標
     z: pos.z, // 初始 Z 座標

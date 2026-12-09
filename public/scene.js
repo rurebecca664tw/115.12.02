@@ -3182,14 +3182,16 @@ function syncRemotePlayers(sceneRef, playersList, mySocketId) { // 定義同步�
   const activeIds = new Set(); // 記錄本次仍留在線上的其他玩家 ID
 
   playersList.forEach((p) => { // 逐一處理伺服器送來的每位玩家位置資料
-    if (!p || !p.id || p.id === mySocketId) return; // 略過自己或無效資料
-    activeIds.add(p.id); // 加入在線集合
+    const pid = p && (p.id || p.socketId); // 相容不同伺服器的玩家 ID 欄位名稱
+    if (!p || !pid || pid === mySocketId) return; // 略過自己或無效資料
+    const pName = p.nickname || p.name || p.nick || p.playerName || '冒險者'; // 相容多種暱稱欄位並避免出現 undefined
+    activeIds.add(pid); // 加入在線集合
 
-    let entry = remotePlayers.get(p.id); // 檢查是否已建立過該玩家的 3D 模型
-    const charColor = REMOTE_CHAR_COLORS[Math.abs(p.characterId || 0) % REMOTE_CHAR_COLORS.length]; // 依角色編號取得對應顏色
+    let entry = remotePlayers.get(pid); // 檢查是否已建立過該玩家的 3D 模型
+    const charColor = REMOTE_CHAR_COLORS[Math.abs(p.characterId || p.avatarId || 0) % REMOTE_CHAR_COLORS.length]; // 依角色編號取得對應顏色
     if (!entry) { // 若為新加入的其他玩家則建立其 3D 公仔角色與頭頂暱稱
       const mesh = makeChibi({ outfitColor: charColor, hairStyle: 'short', pantsStyle: 'long' }); // 建立遠端玩家公仔
-      const nameTag = createNameTagSprite(p.nickname || '冒險者'); // 建立遠端玩家頭頂暱稱標籤
+      const nameTag = createNameTagSprite(pName); // 建立遠端玩家頭頂暱稱標籤
       mesh.add(nameTag); // 將暱稱標籤掛到頭頂
       const startY = getSurfaceY(p.x, p.z); // 計算所處地面高度
       mesh.position.set(p.x, startY, p.z); // 設定初始 3D 座標
@@ -3199,22 +3201,22 @@ function syncRemotePlayers(sceneRef, playersList, mySocketId) { // 定義同步�
       entry = { // 建立遠端玩家追蹤物件
         mesh: mesh, // 儲存 3D 模型群組
         nameTag: nameTag, // 儲存暱稱標籤以便改名時更新
-        nickname: p.nickname, // 記錄目前暱稱
+        nickname: pName, // 記錄目前暱稱
         characterId: p.characterId, // 記錄目前角色編號
         targetX: p.x, // 目標 X 座標
         targetZ: p.z, // 目標 Z 座標
         targetFacing: p.facing || 0, // 目標面向角度
         phase: 0 // 行走擺動動畫相位
       }; // 結束物件建立
-      remotePlayers.set(p.id, entry); // 登錄至遠端玩家 Map
+      remotePlayers.set(pid, entry); // 登錄至遠端玩家 Map
     } else { // 若該玩家已在場景中則更新目標位置與暱稱
       entry.targetX = p.x; // 更新目標 X 座標
       entry.targetZ = p.z; // 更新目標 Z 座標
       entry.targetFacing = p.facing || 0; // 更新目標面向角度
-      if (p.nickname && p.nickname !== entry.nickname) { // 若該玩家修改了暱稱
-        entry.nickname = p.nickname; // 更新紀錄的暱稱
+      if (pName && pName !== entry.nickname) { // 若該玩家修改了暱稱
+        entry.nickname = pName; // 更新紀錄的暱稱
         entry.mesh.remove(entry.nameTag); // 移除舊暱稱標籤
-        entry.nameTag = createNameTagSprite(p.nickname); // 建立新暱稱標籤
+        entry.nameTag = createNameTagSprite(pName); // 建立新暱稱標籤
         entry.mesh.add(entry.nameTag); // 掛上新暱稱標籤
       } // 結束暱稱更新檢查
     } // 結束新建或更新判斷
