@@ -1,0 +1,13 @@
+{
+  "name": "isometric-quiz-multiplayer-server",
+  "version": "1.0.0",
+  "description": "多人連線 3D 冒險問答遊戲伺服器（Express + Socket.IO，純記憶體排行榜）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

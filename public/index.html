@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sketch</title>
+
+    <!-- 避免瀏覽器請求預設 favicon.ico 產生 404 錯誤 -->
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" type="text/css" href="style.css" />
+
+    <!-- 在非 HTTPS 或非 localhost 環境下補上 crypto.randomUUID 相容支援 -->
+    <script>
+      if (window.crypto && typeof window.crypto.randomUUID !== 'function') {
+        window.crypto.randomUUID = function () {
+          const bytes = new Uint8Array(16);
+          window.crypto.getRandomValues(bytes);
+          bytes[6] = (bytes[6] & 0x0f) | 0x40;
+          bytes[8] = (bytes[8] & 0x3f) | 0x80;
+          const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+          return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+        };
+      }
+    </script>
+
+    <!-- 載入 p5.js 函式庫（移除未使用的 p5.sound.min.js 以避免非安全連線下 AudioWorklet 報錯） -->
+    <script src="libraries/p5.min.js"></script>
+    <!-- 載入 Three.js 函式庫（必須在 scene.js 與 sketch.js 之前載入） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- 載入 Socket.IO 客戶端函式庫以支援多人即時連線同步 -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  </head>
+
+  <body>
+    <!-- 先載入場景建構檔案 scene.js，再載入主程式 sketch.js -->
+    <script src="scene.js"></script>
+    <script src="sketch.js"></script>
+  </body>
+</html>
